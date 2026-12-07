@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090909">
+  <meta name="robots" content="noindex">
+  <title>PAYMENT — DABOGA®</title>
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="site-loader.css">
+
+  <style>
+    .thanks { position: relative; min-height: 100vh; display: flex; flex-direction: column; padding: 58px 6vw 30px; }
+    .thanks-heading { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; border-bottom: 1px solid rgba(255,255,255,.12); font-size: 10px; font-weight: 500; letter-spacing: -.025em; opacity: .65; }
+    .thanks-main { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; justify-content: center; padding: 55px 0; }
+    .thanks-eyebrow { margin-bottom: 18px; color: #777; font-size: 10px; font-weight: 500; letter-spacing: .04em; }
+    .thanks h1 { margin: 0; font-size: clamp(40px, 8vw, 96px); font-weight: 600; line-height: .92; letter-spacing: -.075em; }
+    .thanks h1 sup { font-size: .3em; vertical-align: top; letter-spacing: 0; }
+    .thanks-divider { height: 1px; margin: 34px 0 24px; background: rgba(255,255,255,.14); }
+    .thanks-row { display: flex; justify-content: space-between; gap: 20px; padding: 10px 0; color: #bdbdbd; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; border-bottom: 1px solid rgba(255,255,255,.07); }
+    .thanks-row span:last-child { color: #efefee; text-align: right; }
+    .download-button { display: inline-flex; align-items: center; gap: 14px; margin-top: 34px; padding: 15px 22px; border: 1px solid #efefee; background: transparent; color: #efefee; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-decoration: none; transition: background .25s ease, color .25s ease; }
+    .download-button:hover { background: #efefee; color: #090909; }
+    .thanks-note { margin-top: 22px; max-width: 520px; color: #666; font-size: 10px; line-height: 1.5; letter-spacing: .04em; text-transform: uppercase; }
+    .thanks-note a { color: #999; }
+    .thanks .state { display: none; }
+    .thanks[data-state="ok"] .state-ok,
+    .thanks[data-state="error"] .state-error { display: block; }
+    .state-error h1 { color: #e33b36; }
+    .thanks-footer { display: grid; grid-template-columns: auto 1fr auto; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.12); font-size: 10px; line-height: 1; letter-spacing: -.025em; opacity: .65; }
+    .thanks-footer span:nth-child(2) { justify-self: center; }
+    .thanks-footer span:nth-child(3) { justify-self: end; }
+    @media (max-width: 600px) { .thanks { padding: 58px 6vw 24px; } .thanks-main { padding: 36px 0; } .download-button { width: 100%; justify-content: space-between; } }
+  </style>
+</head>
+
+<body data-section="payment">
+
+  <!-- LOADER: visible mientras se verifica el pago -->
+  <div class="loading-screen" id="loadingScreen" aria-label="Loading" aria-hidden="false">
+    <div class="loading-numbers" aria-hidden="true"><span>2</span><span>2</span><span>2</span></div>
+  </div>
+
+  <div class="site">
+
+    <nav class="nav" aria-label="Navegación principal">
+      <div class="nav-links">
+        <a href="index.html">HOME</a>
+        <a href="music.html">MUSIC</a>
+        <a href="#" class="nav-unavailable" aria-disabled="true" tabindex="-1" data-unavailable="ARCHIVE">ARCHIVE</a>
+        <a href="beatmaking.html">BEATMAKING</a>
+        <a href="daboga.html">DABOGA</a>
+      </div>
+      <div class="nav-mark" aria-hidden="true">®</div>
+    </nav>
+
+    <main class="thanks" id="thanks" data-state="loading">
+
+      <header class="thanks-heading">
+        <span>PAYMENT / 001</span>
+        <span>DABOGA® ORDERS</span>
+      </header>
+
+      <section class="thanks-main">
+
+        <!-- PAGO ACEPTADO -->
+        <div class="state state-ok">
+          <div class="thanks-eyebrow">ORDER CONFIRMED / <span id="orderId">--------</span></div>
+          <h1>PAYMENT<br>ACCEPTED<sup>®</sup></h1>
+
+          <div class="thanks-divider"></div>
+
+          <div class="thanks-row"><span>PRODUCT</span><span id="productName">—</span></div>
+          <div class="thanks-row"><span>STATUS</span><span>PAID</span></div>
+
+          <a class="download-button" id="downloadButton" href="#" rel="noopener noreferrer">
+            DOWNLOAD FILE <span aria-hidden="true">↓</span>
+          </a>
+
+          <p class="thanks-note">
+            Guarda el archivo en tu equipo. Este enlace es personal: compartirlo o distribuir el contenido puede ser perseguido legalmente.
+            Cualquier problema con tu pedido: <a href="mailto:dbgbeats9@gmail.com">dbgbeats9@gmail.com</a>
+          </p>
+        </div>
+
+        <!-- ERROR -->
+        <div class="state state-error">
+          <div class="thanks-eyebrow">ORDER ERROR / <span id="errorCode">000</span></div>
+          <h1>PAYMENT<br>NOT VERIFIED<sup>®</sup></h1>
+
+          <div class="thanks-divider"></div>
+
+          <p class="thanks-note" style="max-width:none">
+            No hemos podido verificar el pago. Si te han cobrado, escribe a
+            <a href="mailto:dbgbeats9@gmail.com">dbgbeats9@gmail.com</a> con el justificante y te enviamos el archivo.
+          </p>
+
+          <a class="download-button" href="beatmaking.html">← BACK TO BEATMAKING</a>
+        </div>
+
+      </section>
+
+      <footer class="thanks-footer">
+        <span>DBG® 2026</span>
+        <span>MAD / GZ</span>
+        <span>PROD / ARTIST</span>
+      </footer>
+
+    </main>
+  </div>
+
+  <script>
+    document.querySelectorAll(".nav-unavailable").forEach(l =>
+      l.addEventListener("click", e => e.preventDefault()));
+
+    (async () => {
+      // URL de tu Worker de Cloudflare (la que te da al desplegarlo)
+      const API = "https://daboga222.dbgbeats9.workers.dev";
+      const MIN_LOADER = 2000;
+
+      const screen = document.getElementById("loadingScreen");
+      const thanks = document.getElementById("thanks");
+      const started = Date.now();
+
+      const finish = async state => {
+        const wait = Math.max(0, MIN_LOADER - (Date.now() - started));
+        await new Promise(r => setTimeout(r, wait));
+        thanks.dataset.state = state;
+        screen.classList.add("is-hidden");
+        screen.setAttribute("aria-hidden", "true");
+        setTimeout(() => screen.remove(), 500);
+      };
+
+      const fail = code => {
+        document.getElementById("errorCode").textContent = code;
+        return finish("error");
+      };
+
+      const sessionId = new URLSearchParams(location.search).get("session_id");
+      if (!sessionId) return fail("NO-SESSION");
+
+      try {
+        const res = await fetch(API + "/?session_id=" + encodeURIComponent(sessionId));
+        const data = await res.json();
+
+        if (!res.ok || !data.ok) return fail(String(data.error || res.status).toUpperCase());
+
+        document.getElementById("orderId").textContent = data.order;
+        document.getElementById("productName").textContent = data.name;
+        document.getElementById("downloadButton").href = data.url;
+        return finish("ok");
+      } catch (e) {
+        return fail("NETWORK");
+      }
+    })();
+  </script>
+
+</body>
+</html>
