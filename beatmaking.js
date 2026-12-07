@@ -1,4 +1,3 @@
-
 /* =========================================================
    DABOGA® — BEATMAKING
    Real audio player + interface interactions
@@ -116,6 +115,94 @@ document.addEventListener("DOMContentLoaded", () => {
   ];
 
   /* =======================================================
+     CHECKOUT — STRIPE PAYMENT LINKS
+     Pega aquí cada Payment Link (https://buy.stripe.com/...).
+     Si un producto tiene "" se queda como botón desactivado.
+     La clave es el título del track.
+     ======================================================= */
+
+  const PAYMENT_LINKS = {
+    "30hours_101_DMaj": "https://buy.stripe.com/8x25kDeFk5FDaGeaE7g360b",
+    "93code_120_Cm": "https://buy.stripe.com/6oU4gz9l03xv9CafYrg360c",
+    "altrockindie_169_BbMaj": "https://buy.stripe.com/7sY3cv40G6JH8y613xg360d",
+    "gwynethpaltrow_117_AbMaj": "https://buy.stripe.com/00w9AT40Gfgdg0y7rVg360e",
+    "lowlife_117_Bbm": "https://buy.stripe.com/00wbJ11SygkhbKi5jNg360f",
+    "mannequin_143_Ebm": "https://buy.stripe.com/eVqdR92WCfgd4hQ6nRg360g",
+    "manto_128_Gbm": "https://buy.stripe.com/3cI9ATap4ec95lUeUng360h",
+    "moneyspread_98_Em": "https://buy.stripe.com/9B628r68Ofgdg0yeUng360i",
+    "rip_cc_129_EMaj": "https://buy.stripe.com/00w28r7cS7NLg0y8vZg360j",
+    "RiRi_123_Gbm": "https://buy.stripe.com/14A7sL0Ou6JH01A6nRg360k",
+    "222Swag_115_Gbm": "https://buy.stripe.com/5kQbJ1dBgec9dSqcMfg360l",
+    "viladascruces2_119_Bmin": "https://buy.stripe.com/5kQaEX2WC6JHg0ybIbg360m",
+    "yung_jerk_172_Gbm": "https://buy.stripe.com/dRm3cv8gWc41eWuh2vg360n",
+    "birdman_174_Cm": "https://buy.stripe.com/6oU7sL68O7NL7u25jNg360o",
+    "basquiat_107_Dbm": "https://buy.stripe.com/8x28wPcxcaZXaGe4fJg360p",
+    "carros_94_Gm": "https://buy.stripe.com/4gMfZhfJo2tr15EfYrg360a",
+    "factoria_95_Dm": "https://buy.stripe.com/28E28rgNs3xv15E4fJg3609",
+    "fattt_94_Bm": "https://buy.stripe.com/dRmaEXcxcgkh9Ca27Bg3608",
+    "frozenn_172_Am": "https://buy.stripe.com/6oUfZh68Ofgd8y627Bg3607",
+    "losdeantes_102_Abm": "https://buy.stripe.com/cNi00jfJogkh4hQaE7g3606",
+    "nocode_108_Am": "https://buy.stripe.com/6oU4gz2WC6JH9CadQjg3605",
+    "patagonia_102_Dm": "https://buy.stripe.com/9B6bJ11Sy0ljaGe7rVg3604",
+    "raveenjoyer_114_Gbm": "https://buy.stripe.com/4gM9ATap40lj5lUdQjg3603",
+    "wholelottadrug5_140_Dbm": "https://buy.stripe.com/dRmfZh7cSec9bKi9A3g3602",
+    // KITS
+    "etherkitt": "https://buy.stripe.com/8x2bJ19l0ec95lUfYrg3601",
+    "22yrskitt": ""
+  };
+
+  function buyMarkup(id, price) {
+    const url = PAYMENT_LINKS[id];
+
+    if (!url) {
+      return `<button class="buy-button" disabled>
+            BUY NOW <span>${price}</span>
+          </button>`;
+    }
+
+    return `<a class="buy-button buy-link" href="${url}" data-checkout>
+            BUY NOW <span>${price}</span>
+          </a>`;
+  }
+
+  // Estilo del botón cuando es enlace (no toca beatmaking.css)
+  const checkoutStyle = document.createElement("style");
+  checkoutStyle.textContent = `
+    a.buy-button.buy-link { text-decoration: none; cursor: pointer; opacity: .9; transition: opacity .25s ease; }
+    a.buy-button.buy-link:hover { opacity: 1; }
+    a.buy-button.buy-link:hover span { color: #efefee; }
+  `;
+  document.head.appendChild(checkoutStyle);
+
+  // Loader global mientras se redirige a Stripe
+  function showCheckoutLoader() {
+    if (document.getElementById("checkoutLoader")) return;
+
+    const el = document.createElement("div");
+    el.className = "loading-screen";
+    el.id = "checkoutLoader";
+    el.setAttribute("aria-label", "Loading");
+    el.innerHTML =
+      '<div class="loading-numbers" aria-hidden="true"><span>2</span><span>2</span><span>2</span></div>';
+    document.body.appendChild(el);
+  }
+
+  document.addEventListener("click", event => {
+    const link = event.target.closest("[data-checkout]");
+    if (!link) return;
+    if (event.button !== 0 || event.metaKey || event.ctrlKey) return;
+    showCheckoutLoader();
+  });
+
+  // Si vuelve atrás desde Stripe, quitar el loader
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) {
+      const el = document.getElementById("checkoutLoader");
+      if (el) el.remove();
+    }
+  });
+
+  /* =======================================================
      GENERATE TRACK MARKUP
      ======================================================= */
 
@@ -186,9 +273,7 @@ document.addEventListener("DOMContentLoaded", () => {
               : ""
           }
 
-          <button class="buy-button" disabled>
-            BUY NOW <span>${type === "beat" ? "20€" : "10€"}</span>
-          </button>
+          ${buyMarkup(track.title, type === "beat" ? "20€" : "10€")}
         </div>
       </div>
     `;
@@ -206,6 +291,13 @@ document.addEventListener("DOMContentLoaded", () => {
       "beforeend",
       playerMarkup(track, index, "loop")
     );
+  });
+
+  /* Kits (botones del HTML) */
+  [["serum", "etherkitt"], ["oneshot", "22yrskitt"]].forEach(([panel, id]) => {
+    const old = document.querySelector(`#panel-${panel} .kit-action .buy-button`);
+    if (!old) return;
+    old.outerHTML = buyMarkup(id, "4,99€");
   });
 
   /* =======================================================
