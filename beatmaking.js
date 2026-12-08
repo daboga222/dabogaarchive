@@ -122,7 +122,7 @@ document.addEventListener("DOMContentLoaded", () => {
      ======================================================= */
 
   const PAYMENT_LINKS = {
-    "30hours_101_DMaj": "https://buy.stripe.com/8x25kDeFk5FDaGeaE7g360b",
+    "30hours_101_DMaj": "https://buy.stripe.com/bJeaEX0Ou6JHcOmeUng360q",
     "93code_120_Cm": "https://buy.stripe.com/6oU4gz9l03xv9CafYrg360c",
     "altrockindie_169_BbMaj": "https://buy.stripe.com/7sY3cv40G6JH8y613xg360d",
     "gwynethpaltrow_117_AbMaj": "https://buy.stripe.com/00w9AT40Gfgdg0y7rVg360e",
@@ -148,7 +148,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "wholelottadrug5_140_Dbm": "https://buy.stripe.com/dRmfZh7cSec9bKi9A3g3602",
     // KITS
     "etherkitt": "https://buy.stripe.com/8x2bJ19l0ec95lUfYrg3601",
-    "22yrskitt": ""
+    "22yrskitt": "https://buy.stripe.com/cNieVd68Oc419Ca13xg3600"
   };
 
   function buyMarkup(id, price) {
