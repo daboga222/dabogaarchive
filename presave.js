@@ -5,74 +5,79 @@
   const reveal = document.getElementById("reveal");
   const button = document.getElementById("spinButton");
   const copy = document.getElementById("gameCopy");
-  const count = document.getElementById("attemptCount");
-  const reels = [1,2,3].map(n => document.getElementById("reel"+n));
-  const MAX_ATTEMPTS = 30;
-  let attempts = 0;
+  const windows = [...document.querySelectorAll(".reel-window")];
+  const strips = [1,2,3].map(n => document.getElementById("reel"+n));
+  const MAX_SPINS = 30;
+  const locked = [false,false,false];
+  let spins = 0;
   let busy = false;
   let unlocked = false;
 
-  // Deja que el loader original complete su entrada y salida antes de mostrar el juego.
-  const start = () => {
-    if (!loader) return;
+  // Mantiene la pantalla de carga original y espera su fade-out.
+  if (loader) {
     const waitForLoader = () => {
-      if (!document.body.contains(loader)) {
-        loader.remove();
-        return;
-      }
+      if (!document.body.contains(loader)) return;
       window.setTimeout(waitForLoader, 120);
     };
-    window.setTimeout(waitForLoader, 2150);
-  };
-  start();
+    window.setTimeout(waitForLoader, 2200);
+  }
 
-  const randomDigit = () => Math.floor(Math.random() * 10);
   const pause = ms => new Promise(resolve => window.setTimeout(resolve, ms));
+  const digit = () => Math.floor(Math.random() * 10);
+
+  function setDigit(index, value) {
+    strips[index].innerHTML = '<span class="reel-number">' + value + '</span>';
+  }
 
   async function spin() {
     if (busy || unlocked) return;
     busy = true;
     button.disabled = true;
-    attempts += 1;
-    count.textContent = String(attempts).padStart(2, "0");
-    copy.textContent = attempts === MAX_ATTEMPTS
-      ? "THE HOUSE ALWAYS OPENS. FINAL SPIN."
-      : "LA SUERTE ESTÁ EN MOVIMIENTO…";
+    spins += 1;
+    const active = locked.map((value,index) => value ? -1 : index).filter(index => index !== -1);
+    const finalSpin = spins >= MAX_SPINS;
 
-    const winningSpin = attempts >= MAX_ATTEMPTS || Math.random() < 0.012;
-    const result = winningSpin ? [2,2,2] : [randomDigit(),randomDigit(),randomDigit()];
-    // Evita un premio accidental antes del último intento si no ha salido ganador.
-    if (!winningSpin && result.every(n => n === 2)) result[2] = 7;
+    // Cada rodillo conserva su propio estado. Los que ya muestran 2 no vuelven a girar.
+    const timers = active.map(index => {
+      windows[index].classList.add("is-spinning");
+      return window.setInterval(() => setDigit(index, digit()), 68 + index * 9);
+    });
 
-    reels.forEach(el => el.classList.add("spinning"));
-    const durations = [1050, 1570, 2090];
-    const intervals = reels.map((el, i) => window.setInterval(() => {
-      el.textContent = String(randomDigit());
-    }, 75 + i * 12));
+    const results = [2,2,2];
+    active.forEach(index => {
+      // Cada columna tiene su propia tirada; el último giro fuerza los 2 que falten.
+      results[index] = finalSpin ? 2 : digit();
+    });
 
-    for (let i = 0; i < reels.length; i++) {
-      await pause(durations[i]);
-      window.clearInterval(intervals[i]);
-      reels[i].textContent = String(result[i]);
-      reels[i].classList.remove("spinning");
-      if (i < 2) await pause(180);
+    // Detención escalonada para dar peso a cada rodillo.
+    for (let i = 0; i < active.length; i++) {
+      const index = active[i];
+      await pause(900 + i * 360);
+      window.clearInterval(timers[i]);
+      windows[index].classList.remove("is-spinning");
+      setDigit(index, results[index]);
+      if (results[index] === 2) {
+        locked[index] = true;
+        windows[index].classList.add("is-locked");
+      }
+      if (i < active.length - 1) await pause(150);
     }
 
-    if (winningSpin) {
+    if (locked.every(Boolean)) {
       unlocked = true;
-      copy.textContent = "222 — ACCESS GRANTED.";
-      button.querySelector("span").textContent = "DESBLOQUEADO";
-      await pause(850);
-      game.classList.add("is-leaving");
+      copy.textContent = "";
       await pause(650);
+      game.classList.add("is-leaving");
+      await pause(560);
       game.hidden = true;
       reveal.classList.add("is-visible");
       reveal.setAttribute("aria-hidden", "false");
-      window.scrollTo({top:0,behavior:"smooth"});
+      document.body.classList.add("is-unlocked");
+      const video = reveal.querySelector("video");
+      if (video) video.load();
     } else {
-      copy.textContent = attempts >= 27
-        ? "ESTÁ MUY CERCA. NO TE QUEDES FUERA."
-        : "NO ERA ESA. VUELVE A INTENTARLO.";
+      const remaining = locked.filter(value => !value).length;
+      copy.textContent = remaining === 1 ? "ONE MORE." : remaining + " LEFT.";
       button.disabled = false;
     }
     busy = false;
