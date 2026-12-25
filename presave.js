@@ -1,10 +1,23 @@
 (() => {
   "use strict";
-  const pause = ms => new Promise(resolve => window.setTimeout(resolve, ms));
-  const digit = () => Math.floor(Math.random() * 10);
 
-  function setDigit(index, value) {
-    strips[index].innerHTML = '<span class="reel-number">' + value + '</span>';
+  const game = document.getElementById("game");
+  const reveal = document.getElementById("reveal");
+  const button = document.getElementById("spinButton");
+  const windows = Array.from(document.querySelectorAll(".reel-window"));
+  const strips = [1, 2, 3].map(n => document.getElementById("reel" + n));
+  const locked = [false, false, false];
+  const MAX_SPINS = 30;
+  let spins = 0;
+  let busy = false;
+  let unlocked = false;
+
+  const pause = ms => new Promise(resolve => window.setTimeout(resolve, ms));
+  const randomDigit = () => Math.floor(Math.random() * 10);
+
+  function showDigit(index, value) {
+    const number = strips[index].querySelector(".reel-number");
+    if (number) number.textContent = String(value);
   }
 
   async function spin() {
@@ -12,54 +25,49 @@
     busy = true;
     button.disabled = true;
     spins += 1;
-    const active = locked.map((value,index) => value ? -1 : index).filter(index => index !== -1);
+
+    const active = locked.map((isLocked, index) => isLocked ? -1 : index).filter(index => index !== -1);
     const finalSpin = spins >= MAX_SPINS;
+    const intervals = new Map();
 
-    // Cada rodillo conserva su propio estado. Los que ya muestran 2 no vuelven a girar.
-    const timers = active.map(index => {
-      windows[index].classList.add("is-spinning");
-      return window.setInterval(() => setDigit(index, digit()), 68 + index * 9);
-    });
-
-    const results = [2,2,2];
     active.forEach(index => {
-      // Cada columna tiene su propia tirada; el último giro fuerza los 2 que falten.
-      results[index] = finalSpin ? 2 : digit();
+      windows[index].classList.add("is-spinning");
+      intervals.set(index, window.setInterval(() => showDigit(index, randomDigit()), 65));
     });
 
-    // Detención escalonada para dar peso a cada rodillo.
-    for (let i = 0; i < active.length; i++) {
-      const index = active[i];
-      await pause(900 + i * 360);
-      window.clearInterval(timers[i]);
+    // Resolve each reel separately: a winning 2 stays held on all later spins.
+    const results = active.map(index => finalSpin ? 2 : randomDigit());
+
+    for (let position = 0; position < active.length; position += 1) {
+      const index = active[position];
+      await pause(850 + position * 300);
+      window.clearInterval(intervals.get(index));
       windows[index].classList.remove("is-spinning");
-      setDigit(index, results[index]);
-      if (results[index] === 2) {
+      showDigit(index, results[position]);
+
+      if (results[position] === 2) {
         locked[index] = true;
         windows[index].classList.add("is-locked");
       }
-      if (i < active.length - 1) await pause(150);
+      if (position < active.length - 1) await pause(130);
     }
 
     if (locked.every(Boolean)) {
       unlocked = true;
-      copy.textContent = "";
-      await pause(650);
+      await pause(500);
       game.classList.add("is-leaving");
       await pause(560);
       game.hidden = true;
       reveal.classList.add("is-visible");
       reveal.setAttribute("aria-hidden", "false");
-      document.body.classList.add("is-unlocked");
       const video = reveal.querySelector("video");
       if (video) video.load();
     } else {
-      const remaining = locked.filter(value => !value).length;
-      copy.textContent = remaining === 1 ? "ONE MORE." : remaining + " LEFT.";
       button.disabled = false;
     }
     busy = false;
   }
 
-  button.addEventListener("click", spin);
+  // Native click handles mouse, touch and keyboard activation on mobile and desktop.
+  button.addEventListener("click", spin, { passive: true });
 })();
