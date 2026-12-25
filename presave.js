@@ -1,27 +1,5 @@
 (() => {
   "use strict";
-  const loader = document.getElementById("loadingScreen");
-  const game = document.getElementById("game");
-  const reveal = document.getElementById("reveal");
-  const button = document.getElementById("spinButton");
-  const copy = document.getElementById("gameCopy");
-  const windows = [...document.querySelectorAll(".reel-window")];
-  const strips = [1,2,3].map(n => document.getElementById("reel"+n));
-  const MAX_SPINS = 30;
-  const locked = [false,false,false];
-  let spins = 0;
-  let busy = false;
-  let unlocked = false;
-
-  // Mantiene la pantalla de carga original y espera su fade-out.
-  if (loader) {
-    const waitForLoader = () => {
-      if (!document.body.contains(loader)) return;
-      window.setTimeout(waitForLoader, 120);
-    };
-    window.setTimeout(waitForLoader, 2200);
-  }
-
   const pause = ms => new Promise(resolve => window.setTimeout(resolve, ms));
   const digit = () => Math.floor(Math.random() * 10);
 
