@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090909">
   <title>222 — DABOGA</title>
   <link rel="stylesheet" href="style.css">
@@ -16,20 +16,15 @@
       <span class="header-mark">222 / DBG®</span>
     </header>
 
-    <section class="game" id="game" aria-live="polite">
-      <h1 class="game-title">222</h1>
-      <p class="game-subtitle">LINE UP THE NUMBERS</p>
+    <section class="game" id="game" aria-label="222">
       <div class="machine" id="machine">
-        <div class="machine-top"><span>222 — JACKPOT</span><span class="machine-lights" aria-hidden="true">●　●　●</span></div>
         <div class="reels" aria-label="Tragaperras de tres rodillos">
-          <div class="reel-window" data-reel="0"><div class="reel-strip" id="reel1"><span class="reel-number">0</span></div><span class="lock-mark">2</span></div>
-          <div class="reel-window" data-reel="1"><div class="reel-strip" id="reel2"><span class="reel-number">0</span></div><span class="lock-mark">2</span></div>
-          <div class="reel-window" data-reel="2"><div class="reel-strip" id="reel3"><span class="reel-number">0</span></div><span class="lock-mark">2</span></div>
+          <div class="reel-window"><div class="reel-strip" id="reel1"><span class="reel-number">0</span></div></div>
+          <div class="reel-window"><div class="reel-strip" id="reel2"><span class="reel-number">0</span></div></div>
+          <div class="reel-window"><div class="reel-strip" id="reel3"><span class="reel-number">0</span></div></div>
         </div>
-        <div class="machine-bottom"><span>GOOD LUCK</span><span>NO. 222</span></div>
       </div>
-      <p class="game-copy" id="gameCopy"> </p>
-      <button class="spin-button" id="spinButton" type="button"><span>SPIN</span><i aria-hidden="true">↗</i></button>
+      <button class="spin-button" id="spinButton" type="button" aria-label="Girar los rodillos"><span aria-hidden="true">↻</span></button>
     </section>
 
     <section class="reveal" id="reveal" aria-hidden="true">
